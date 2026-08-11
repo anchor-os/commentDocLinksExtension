@@ -18,7 +18,7 @@ import {
 
 import {
     documentFromText
-} from "../diagnostics/brokenReferenceScanner.js";
+} from "../references/document.js";
 
 import {
     extractDocFileAfterHash,
@@ -30,6 +30,10 @@ import {
     resolveWorkspacePath,
     workspaceRelativePath
 } from "../services/workspace.js";
+
+import {
+    getConfiguration
+} from "../config/configuration.js";
 
 /**
  * @param {string} text
@@ -109,6 +113,10 @@ export class CommentCompletionProvider {
      * @param {vscode.Position} position
      */
     provideCompletionItems(document, position) {
+        if (!getConfiguration().enableCompletion) {
+            return [];
+        }
+
         const line = document.lineAt(position.line).text;
 
         const comment = commentTextUpTo(
@@ -188,6 +196,10 @@ export class MarkdownCompletionProvider {
      * @param {vscode.Position} position
      */
     provideCompletionItems(document, position) {
+        if (!getConfiguration().enableCompletion) {
+            return [];
+        }
+
         const line = document.lineAt(position.line).text;
 
         const prefix = line.slice(0, position.character);

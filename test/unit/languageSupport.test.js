@@ -12,12 +12,25 @@ import {
 test("supportsLanguage for known languages", () => {
     for (const languageId of [
         "javascript",
+        "javascriptreact",
         "typescript",
+        "typescriptreact",
         "graphql",
         "terraform",
         "yaml",
         "velocity",
-        "markdown"
+        "markdown",
+        "python",
+        "java",
+        "go",
+        "rust",
+        "c",
+        "cpp",
+        "csharp",
+        "php",
+        "ruby",
+        "kotlin",
+        "swift"
     ]) {
         assert.equal(
             supportsLanguage(languageId),
@@ -26,7 +39,7 @@ test("supportsLanguage for known languages", () => {
         );
     }
 
-    assert.equal(supportsLanguage("python"), false);
+    assert.equal(supportsLanguage("css"), false);
 });
 
 test("module extensions map to their language", () => {
