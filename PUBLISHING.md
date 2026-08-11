@@ -170,6 +170,19 @@ Do not store the token value in this document or anywhere in the repository.
    leave the **Branch** dropdown on `main` and enter the release tag you want to
    publish (e.g. `v0.1.1`) in the `release_ref` input.
 
+> **Tag first, release later — and only tag `main`'s HEAD.** A tag is a frozen
+> snapshot: the workflow checks out the **tag**, not live `main`, so the tag
+> must point at a `main` commit that already contains **everything the workflow
+> needs** — the current `package.json` (with the version it will publish) and
+> the committed Open VSX tooling under `.github/openvsx-publish/`. Never point a
+> tag at an old commit and reuse it for publishing: old tags predate the
+> tooling, so the run dies with `...working directory
+> '.../.github/openvsx-publish'. No such file or directory`. Always cut the tag
+> from `main`'s HEAD **after** all publishing-related changes are merged. (This
+> bit us on `v0.1.1`, which had to be re-pointed at a newer `main` commit — safe
+> only because nothing had been published yet and the extension source was
+> unchanged.)
+
 The workflow refuses to publish when the selected ref (the release tag, or the
 `release_ref` input on manual runs) does not match the `package.json` version,
 and `vsce` refuses to republish a version that already
@@ -205,6 +218,7 @@ already-published version.
 | Open VSX publish fails with "version already exists" | The version was already published to Open VSX; bump `package.json` or delete the version via **Profile > Settings > Extensions** on open-vsx.org. Deletion is permanent and cannot be undone. If self-service deletion is unavailable, file an issue with the Open VSX project. The job intentionally does not use `--skip-duplicate`. |
 | VS Code Marketplace publish fails with `Version ... already exists` | The version was already published on the VS Code Marketplace; bump `package.json` or remove the version via the Marketplace publisher management page. The job intentionally does not use `--skip-duplicate`. |
 | Release tag mismatch error | The selected ref (the release tag, or the `release_ref` input on manual runs) must equal `v<package.json version>`. |
+| Open VSX run fails with `...working directory '.../.github/openvsx-publish'. No such file or directory` | The tag being published is stale and predates the Open VSX tooling. Re-point the tag at the current `main` HEAD (only safe if nothing was published yet and the source is unchanged), or bump the version and cut a fresh tag. See the "Tag first, release later" note above. |
 | Manual Open VSX run is blocked before any step runs | The **Branch** dropdown selected a branch other than `main`; the `marketplace-publish` environment allows only the `main` branch and `v*` tags. Re-run from `main` (with a `release_ref`) or from the release tag in the **Branch** dropdown → **Tags** tab. |
 | Manual Open VSX run fails with `release_ref` validation error | `release_ref` must be exactly `v<package.json version>` and must exist as a tag in the repository. |
 | Manual Open VSX run fails because `release_ref` does not match the selected ref | Applies when dispatching from a tag: the **Branch** dropdown tag and the `release_ref` input must be identical (e.g. both `v0.1.1`). Dispatching from `main` skips this equality check. |
