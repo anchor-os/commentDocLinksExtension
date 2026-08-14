@@ -11,3 +11,14 @@ test/**
 *.vsix
 *.tgz
 repomix-output.xml
+
+# Repo / dev artifacts not needed by the VS Code extension at runtime
+jetbrains/**
+docs/**
+biome.json
+Prompt*Extension.md
+SUMMARY.md
+PERFORMANCE.md
+PUBLISHING.md
+.DS_Store
+.nvmrc
