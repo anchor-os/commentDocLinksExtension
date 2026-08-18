@@ -6,6 +6,100 @@ file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.18] - 2026-08-18
+
+### Fixed
+
+- JetBrains: Markdown headings now resolve **both** source links and ticket
+  links. Previously `MarkdownSourceLinkContributor` only matched the strict
+  `## src/file.js — anchor` whole-heading format and never produced ticket
+  references, so a heading like
+  `## src/util/qrcode.js#local-qr-auto-size ENC-78788` resolved neither part.
+  The contributor now scans each `MarkdownHeader` line for source references
+  (`src/file.js#anchor`, `src/file.js — anchor`, `src/file.js - anchor`;
+  `.md` targets excluded as forward links) and for configured
+  `commentDocLinks.ticketLinks`, emitting a separate `MarkdownSourceReference`
+  (source) and `CommentDocReference` (ticket) per match. Registration stays on
+  `PlatformPatterns.psiElement().withLanguage("Markdown")` scoped to heading
+  element types (`ATX_1`..`ATX_6`/`SETEXT_1`..`SETEXT_2`), so each heading fires
+  once and ancestor blocks do not duplicate references.
+
+## [0.1.17] - 2026-08-18
+
+### Fixed
+
+- JetBrains: de-duplicated the ticket-reference hover. The URL was shown twice
+  on Ctrl/Cmd+Hover — once from the annotator's `EXTERNAL` tooltip and once from
+  the resolved `TicketUrlTarget` navigation target. `TicketUrlTarget` now
+  exposes only the ticket `label` via `getPresentation()`/`getName()`, so the
+  URL appears exactly once (in the annotator tooltip) while Ctrl/Cmd+Click still
+  opens the browser.
+
+## [0.1.16] - 2026-08-18
+
+### Fixed
+
+- JetBrains: Markdown → source reverse navigation now resolves. The
+  `MarkdownSourceLinkContributor` was registered on the dead
+  `PlatformPatterns.psiFile()` pattern (never invoked during highlighting), so
+  clicking `## src/file.js — anchor` headings did nothing. Re-registered on an
+  element-level `PlatformPatterns.psiElement().withLanguage("Markdown")` pattern;
+  each heading fires as a dedicated `MarkdownHeader` PSI element whose text is
+  exactly that heading line, so `parseMarkdownHeading` matches only the heading
+  (its token children and ancestor blocks do not), producing exactly one
+  reference per heading with no duplicates.
+
+## [0.1.15] - 2026-08-18
+
+### Fixed
+
+- JetBrains: references now resolve. The `CommentDocReferenceContributor`
+  registered its provider on `PlatformPatterns.psiFile()`, but IntelliJ's daemon
+  only invokes **element-level** reference providers (comments, literals, …)
+  during highlighting — file-level providers are never called, so no links were
+  ever produced. Re-registered on `PlatformPatterns.psiComment()` and rewrote
+  `referencesForFile` to scan the whole document once (cached per document
+  stamp) and return only the references whose range falls inside each comment.
+- JetBrains: the `CommentDocLinkAnnotator` was declared with
+  `language="ANY"`, which silently prevents the extension from being
+  instantiated, so decorations and broken-link diagnostics never ran. Removed
+  the attribute so the annotator applies to all languages.
+
+## [0.1.14] - 2026-08-18
+
+### Changed
+
+- JetBrains: diagnostic rebuild to isolate why registered extensions are never
+  invoked during real highlighting. Added a `CDL ANNOTATE class loaded` /
+  `CDL ANNOTATE called` log and a second `psiComment()` reference provider
+  (`CDL PROVIDER(comment)`) alongside the existing `psiFile()` one, to
+  determine whether file-level providers are skipped by the daemon's reference
+  pass while element-level (comment) providers are invoked.
+
+## [0.1.13] - 2026-08-18
+
+### Changed
+
+- JetBrains: expanded startup diagnostics. The re-highlight pass now logs, for
+  each already-open file, its path, language, and whether it is in the project
+  content roots or excluded, then forces `psi.references` and reports how many
+  `CommentDocReference`s were produced. This isolates "extension never invoked"
+  from "invoked but produced no references" and from "file is excluded / not in
+  project".
+
+## [0.1.12] - 2026-08-18
+
+### Fixed
+
+- JetBrains: references and annotations now appear on files that were already
+  open when the plugin finished loading. Restored tabs are highlighted by the
+  IDE before our contributors register (plugin load finishes a few seconds
+  after startup restores the previous session's editors), and IntelliJ does not
+  re-highlight those files when a new plugin's contributors appear. The
+  contributor now re-runs highlighting on every already-open editor once it is
+  registered (`CDL REHIGHLIGHT` log line), so source↔doc links show without
+  re-opening the file.
+
 ## [0.1.11] - 2026-08-18
 
 ### Fixed

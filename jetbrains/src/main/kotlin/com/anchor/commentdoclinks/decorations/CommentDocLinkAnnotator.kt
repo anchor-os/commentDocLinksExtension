@@ -53,6 +53,10 @@ class CommentDocLinkAnnotator : Annotator {
         private val LOG = Logger.getInstance(CommentDocLinkAnnotator::class.java)
     }
 
+    init {
+        LOG.info("CDL ANNOTATE class loaded")
+    }
+
     override fun annotate(
         element: PsiElement,
         holder: AnnotationHolder,
