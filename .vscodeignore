@@ -22,3 +22,6 @@ PERFORMANCE.md
 PUBLISHING.md
 .DS_Store
 .nvmrc
+
+# Local linter cache generated while running the extension during development.
+.custom-biome-lint-cache/**
